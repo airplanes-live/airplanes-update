@@ -120,24 +120,14 @@ if [[ -f /usr/local/share/airplanes/venv/bin/python3.7 ]] && command -v python3.
 then
     rm -rf "$VENV"
 fi
-rm "$VENV-backup" -rf
-mv "$VENV" "$VENV-backup" -f &>/dev/null || true
 
 cd $updir
 
 echo 'building mlat-client in virtual-environment .......'
-if git clone --quiet --depth 1 --single-branch https://github.com/airplanes-live/mlat-client.git \
-    && cd mlat-client \
-    && /usr/bin/python3 -m venv $VENV  \
-    && source $VENV/bin/activate  \
-    && python3 setup.py build \
-    && python3 setup.py install \
-    && git rev-parse HEAD > $IPATH/mlat_version || rm -f $IPATH/mlat_version \
-; then
-    rm "$VENV-backup" -rf
-else
-    rm "$VENV" -rf
-    mv "$VENV-backup" "$VENV" &>/dev/null || true
+# install.sh builds the venv, restores the previous version if the build fails and writes the version stamp
+if ! { git clone --quiet --depth 1 --single-branch https://github.com/airplanes-live/mlat-client.git \
+    && bash mlat-client/install.sh; }
+then
     echo "--------------------"
     echo "Installing mlat-client failed, if there was an old version it has been restored."
     echo "Will continue installation to try and get at least the feed client working."
